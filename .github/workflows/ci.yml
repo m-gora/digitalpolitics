@@ -53,7 +53,8 @@ jobs:
           kubectl kustomize k8s/app > /tmp/app.yaml
           # Strip SOPS metadata (flux decrypts; plain kubectl rejects the field).
           yq -i 'del(.sops)' /tmp/app.yaml
-          kubectl apply --dry-run=client -f /tmp/app.yaml --validate=false
+          # Client-side apply still requires API discovery; create does not.
+          kubectl create --dry-run=client -f /tmp/app.yaml
       - name: Stop PostgreSQL
         if: always()
         run: docker rm --force dpp-ci-db || true
