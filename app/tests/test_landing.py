@@ -1,5 +1,8 @@
+import hashlib
+
 import pytest
 
+from dpp.templating import CSS_PATH
 from tests.conftest import auth_headers
 
 pytestmark = pytest.mark.asyncio
@@ -16,6 +19,8 @@ async def test_landing_shows_available_and_coming_soon_modules(client):
     response = await client.get("/", headers=auth_headers("anna", ()))
 
     assert response.status_code == 200
+    css_version = hashlib.sha256(CSS_PATH.read_bytes()).hexdigest()[:12]
+    assert f'href="/static/css/output.css?v={css_version}"' in response.text
     assert 'href="/campaigns"' in response.text
     assert "Kampagnen" in response.text
     assert "Infostand" in response.text

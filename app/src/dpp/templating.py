@@ -1,12 +1,16 @@
+import hashlib
 from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
 
-import dpp.gliederungen as gliederungen
+from dpp import gliederungen
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
+CSS_PATH = Path(__file__).parent / "static" / "css" / "output.css"
+STATIC_CSS_VERSION = hashlib.sha256(CSS_PATH.read_bytes()).hexdigest()[:12]
 
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+templates.env.globals["static_css_version"] = STATIC_CSS_VERSION
 
 
 class _GliederungHelper:
