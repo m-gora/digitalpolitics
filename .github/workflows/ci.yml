@@ -46,6 +46,15 @@ jobs:
       - name: Build application image
         run: docker build --file Dockerfile --tag dpp:ci .
       - uses: mikefarah/yq@v4.54.3
+      - name: Install kubeconform
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            --output /tmp/kubeconform-linux-amd64.tar.gz \
+            https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          echo "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  /tmp/kubeconform-linux-amd64.tar.gz" \
+            | sha256sum --check
+          tar -xzf /tmp/kubeconform-linux-amd64.tar.gz -C /tmp kubeconform
       - name: Validate k8s manifests
         working-directory: .
         run: |
@@ -53,8 +62,11 @@ jobs:
           kubectl kustomize k8s/app > /tmp/app.yaml
           # Strip SOPS metadata (flux decrypts; plain kubectl rejects the field).
           yq -i 'del(.sops)' /tmp/app.yaml
-          # Client-side apply still requires API discovery; create does not.
-          kubectl create --dry-run=client -f /tmp/app.yaml
+          /tmp/kubeconform -strict -summary \
+            -kubernetes-version 1.34.0 \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            /tmp/app.yaml
       - name: Stop PostgreSQL
         if: always()
         run: docker rm --force dpp-ci-db || true
