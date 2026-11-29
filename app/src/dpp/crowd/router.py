@@ -23,7 +23,7 @@ from dpp.crowd.models import Response as CrowdResponse
 from dpp.crowd.ratelimit import responses_limiter, transcribe_limiter
 from dpp.crowd.transcribe import get_transcriber
 from dpp.db import get_session
-from dpp.templating import templates
+from dpp.templating import STATIC_CSS_VERSION, templates
 
 admin_router = APIRouter(prefix="/crowd", tags=["crowd-admin"])
 public_router = APIRouter(prefix="/crowd", tags=["crowd-public"])
@@ -339,7 +339,8 @@ async def questionnaire_qr(qid: uuid.UUID, request: Request, session: AsyncSessi
 async def service_worker():
     from pathlib import Path
     path = Path(__file__).parent.parent / "static" / "crowd" / "sw.js"
-    return Response(path.read_text(), media_type="application/javascript", headers={"Service-Worker-Allowed": "/crowd/r/", "Cache-Control": "no-cache"})
+    source = path.read_text().replace("__CSS_VERSION__", STATIC_CSS_VERSION)
+    return Response(source, media_type="application/javascript", headers={"Service-Worker-Allowed": "/crowd/r/", "Cache-Control": "no-cache"})
 
 
 @public_router.get("/r/{token}", name="respondent_app")

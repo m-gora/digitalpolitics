@@ -1,5 +1,6 @@
-const CACHE='crowd-respondent-v2';
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(['/static/css/output.css','/static/crowd/respondent.js']))));
+const CACHE='crowd-respondent-v3';
+const CSS='/static/css/output.css?v=__CSS_VERSION__';
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([CSS,'/static/crowd/respondent.js']))));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('message',event=>{
   if(event.data?.type==='CACHE_URL'&&typeof event.data.url==='string'){
@@ -12,6 +13,6 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET'||url.origin!==location.origin||url.pathname.startsWith('/crowd/api/'))return;
   event.respondWith(caches.match(request).then(cached=>{
     const network=fetch(request).then(response=>{if(response.ok&&response.type==='basic'){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}return response;});
-    return cached||network.catch(()=>caches.match('/static/css/output.css'));
+    return cached||network.catch(()=>caches.match(CSS));
   }));
 });

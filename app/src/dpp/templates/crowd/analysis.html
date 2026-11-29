@@ -14,7 +14,7 @@
 <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
 <label class="field text-sm font-bold">Kampagne<select id="campaign-filter" class="select"><option value="">Alle Kampagnen</option>{% for campaign in campaigns %}<option value="{{ campaign.id }}">{{ campaign.thema or "Kampagne ohne Titel" }}</option>{% endfor %}</select></label>
 <label class="field text-sm font-bold">Fragebogen<select id="questionnaire-filter" class="select">{% for q in questionnaires %}<option value="{{ q.id }}" data-campaign="{{ q.campaign_id or '' }}" {% if request.query_params.get('qid') == q.id|string %}selected{% endif %}>{{ q.title }}</option>{% endfor %}</select></label>
-<label class="field text-sm font-bold">Punkte nach Antwort färben<select id="color-filter" class="select"><option value="">Keine Färbung</option>{% for q in questionnaires %}{% for question in q.questions %}{% if question.question_type == 'single_choice' %}<option data-questionnaire="{{ q.id }}" value="{{ question.id }}">{{ question.prompt }}</option>{% endif %}{% endfor %}{% endfor %}</select></label>
+<label class="field text-sm font-bold">Punkte nach Antwort<select id="color-filter" class="select"><option value="">Keine Färbung</option>{% for q in questionnaires %}{% for question in q.questions %}{% if question.question_type == 'single_choice' %}<option data-questionnaire="{{ q.id }}" value="{{ question.id }}">{{ question.prompt }}</option>{% endif %}{% endfor %}{% endfor %}</select></label>
 <label class="field text-sm font-bold">Von<input id="date-start" type="date" class="input"></label><label class="field text-sm font-bold">Bis<input id="date-end" type="date" class="input"></label>
 </section>
 {% endcall %}

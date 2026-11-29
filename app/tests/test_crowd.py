@@ -17,6 +17,7 @@ from dpp.crowd.service import (
     close,
     save_response,
 )
+from dpp.templating import STATIC_CSS_VERSION
 from tests.conftest import auth_headers
 
 pytestmark = pytest.mark.asyncio
@@ -65,6 +66,8 @@ async def test_public_questionnaire_page_and_answer_submission(client, db_sessio
     assert "Kiez und Grün" in public_page.text
     assert "Navigation" not in public_page.text
     assert "Standort" in public_page.text
+    assert f'href="/static/css/output.css?v={STATIC_CSS_VERSION}"' in public_page.text
+    assert 'class="answer textarea mt-2"' in public_page.text
 
     response = await client.post(
         f"/crowd/api/r/{q.token}/responses",
@@ -125,10 +128,21 @@ async def test_auth_required_for_admin_but_public_respondent_is_anonymous(client
     analysis_page = await client.get("/crowd/analysis", headers=auth_headers("viewer", ()))
     assert analysis_page.status_code == 200
     assert "Geodatenanalyse" in analysis_page.text
+    assert "Punkte nach Antwort<select id=\"color-filter\"" in analysis_page.text
     assert 'href="/crowd/questionnaires"' in analysis_page.text
     assert 'href="/crowd/analysis" class="text-brand-yellow underline" aria-current="page"' in analysis_page.text
     assert 'href="/campaigns"' not in analysis_page.text
     assert '<nav aria-label="Hauptnavigation"' not in public.text
+
+
+async def test_respondent_service_worker_precaches_versioned_stylesheet(client):
+    response = await client.get("/crowd/r/sw.js")
+
+    assert response.status_code == 200
+    stylesheet_url = f"/static/css/output.css?v={STATIC_CSS_VERSION}"
+    assert f"const CSS='{stylesheet_url}'" in response.text
+    assert "cache.addAll([CSS,'/static/crowd/respondent.js'])" in response.text
+    assert "network.catch(()=>caches.match(CSS))" in response.text
 
 
 async def test_creator_can_preview_draft_without_storage(client, db_session):
