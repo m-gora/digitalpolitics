@@ -45,7 +45,7 @@ jobs:
         run: uv run pytest
       - name: Build application image
         run: docker build --file Dockerfile --tag dpp:ci .
-      - uses: mikefarah/yq@v4.54.3
+      - uses: mikefarah/yq@v4.55.1
       - name: Install kubeconform
         run: |
           set -euo pipefail
